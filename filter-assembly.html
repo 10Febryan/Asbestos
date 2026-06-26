@@ -1,0 +1,388 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Pemasangan Filter — Cassette Horizontal</title>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  :root {
+    --bg: #111318;
+    --panel: #191c24;
+    --panel2: #1f2230;
+    --border: #2c3050;
+    --accent: #4FC3F7;
+    --accent-dim: rgba(79,195,247,0.1);
+    --yellow: #FFD740;
+    --red: #FF5370;
+    --green: #69F0AE;
+    --purple: #B39DDB;
+    --orange: #FF8A65;
+    --text: #E0E6F0;
+    --muted: #7B82A0;
+    --mono: 'Courier New', monospace;
+    --sans: system-ui, -apple-system, sans-serif;
+  }
+  body { background: var(--bg); color: var(--text); font-family: var(--sans); min-height: 100vh; }
+
+  header {
+    padding: 24px 20px 18px;
+    border-bottom: 1px solid var(--border);
+    background: var(--panel);
+  }
+  .eyebrow { font-family: var(--mono); font-size: 10px; color: var(--accent); letter-spacing: 0.15em; text-transform: uppercase; margin-bottom: 6px; }
+  header h1 { font-size: clamp(16px, 4vw, 24px); font-weight: 700; letter-spacing: -0.02em; }
+  header p { color: var(--muted); font-size: 12px; margin-top: 5px; }
+
+  .wrap { max-width: 880px; margin: 0 auto; padding: 20px 16px 60px; display: flex; flex-direction: column; gap: 20px; }
+
+  /* DIAGRAM */
+  .diagram-card {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    overflow: hidden;
+  }
+  .card-label {
+    font-family: var(--mono); font-size: 10px; color: var(--muted);
+    text-transform: uppercase; letter-spacing: 0.1em;
+    padding: 10px 16px; border-bottom: 1px solid var(--border);
+    display: flex; align-items: center; gap: 8px;
+  }
+  .dot { width: 6px; height: 6px; border-radius: 50%; background: var(--accent); animation: blink 2s infinite; }
+  @keyframes blink { 0%,100%{opacity:1} 50%{opacity:0.3} }
+
+  #mainSvg { display: block; width: 100%; height: auto; }
+
+  .step-nav {
+    padding: 10px 16px; border-top: 1px solid var(--border);
+    display: flex; align-items: center; justify-content: space-between; gap: 8px;
+    font-family: var(--mono); font-size: 11px; color: var(--accent);
+  }
+  .nav-btns { display: flex; gap: 8px; }
+  .nav-btn {
+    background: var(--panel2); border: 1px solid var(--border);
+    color: var(--text); font-size: 12px; padding: 5px 14px;
+    border-radius: 5px; cursor: pointer; font-family: var(--mono);
+    transition: border-color 0.2s, color 0.2s;
+  }
+  .nav-btn:hover { border-color: var(--accent); color: var(--accent); }
+  .nav-btn:disabled { opacity: 0.3; cursor: default; }
+
+  /* STEP LIST */
+  .steps-card {
+    background: var(--panel); border: 1px solid var(--border); border-radius: 12px; overflow: hidden;
+  }
+  .step-item {
+    display: flex; gap: 14px; align-items: flex-start;
+    padding: 14px 18px; cursor: pointer;
+    border-left: 3px solid transparent;
+    transition: background 0.15s, border-color 0.15s;
+    border-bottom: 1px solid rgba(255,255,255,0.04);
+  }
+  .step-item:last-child { border-bottom: none; }
+  .step-item:hover { background: var(--panel2); }
+  .step-item.active { background: var(--accent-dim); border-left-color: var(--accent); }
+  .step-item.done .snum { border-color: var(--green); color: var(--green); }
+  .snum {
+    font-family: var(--mono); font-size: 11px; color: var(--muted);
+    background: var(--panel2); border: 1px solid var(--border); border-radius: 4px;
+    width: 26px; height: 22px; display: flex; align-items: center; justify-content: center;
+    flex-shrink: 0; margin-top: 2px;
+  }
+  .step-item.active .snum { border-color: var(--accent); color: var(--accent); }
+  .sname { font-size: 13.5px; font-weight: 600; margin-bottom: 3px; line-height: 1.3; }
+  .sdetail { font-size: 12px; color: var(--muted); line-height: 1.5; }
+  .step-item.active .sdetail { color: rgba(79,195,247,0.7); }
+
+  /* NOTES */
+  .notes-card { background: var(--panel); border: 1px solid var(--border); border-radius: 12px; overflow: hidden; }
+  .notes-body { padding: 4px 0; }
+  .note-row {
+    display: flex; gap: 10px; padding: 11px 18px;
+    font-size: 12.5px; border-bottom: 1px solid rgba(255,255,255,0.04);
+    line-height: 1.5;
+  }
+  .note-row:last-child { border-bottom: none; }
+  .ni { flex-shrink: 0; font-size: 15px; margin-top: 1px; }
+  .nt { color: var(--muted); }
+  .nt strong { color: var(--text); }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="eyebrow">▸ Air Monitoring · Asbestos Sampling</div>
+  <h1>Pemasangan Filter — Cassette Horizontal (Inline)</h1>
+  <p>Sesuai bentuk cassette di foto: tabung memanjang, open face di kiri, port pompa di kanan.</p>
+</header>
+
+<div class="wrap">
+
+  <!-- DIAGRAM CARD -->
+  <div class="diagram-card">
+    <div class="card-label"><span class="dot"></span> Diagram Cassette Horizontal — Exploded View</div>
+
+    <svg id="mainSvg" viewBox="0 0 760 340" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <filter id="glow" x="-30%" y="-30%" width="160%" height="160%">
+          <feGaussianBlur stdDeviation="4" result="b"/>
+          <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+        </filter>
+        <marker id="arr" markerWidth="7" markerHeight="7" refX="5" refY="3" orient="auto">
+          <path d="M0,0 L0,6 L7,3z" fill="#4FC3F7" opacity="0.8"/>
+        </marker>
+        <marker id="arr-y" markerWidth="7" markerHeight="7" refX="5" refY="3" orient="auto">
+          <path d="M0,0 L0,6 L7,3z" fill="#FFD740" opacity="0.8"/>
+        </marker>
+        <marker id="arr-r" markerWidth="7" markerHeight="7" refX="5" refY="3" orient="auto">
+          <path d="M0,0 L0,6 L7,3z" fill="#FF5370" opacity="0.8"/>
+        </marker>
+        <linearGradient id="bodyGrad" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stop-color="#2a2f45"/>
+          <stop offset="50%" stop-color="#1e2238"/>
+          <stop offset="100%" stop-color="#151825"/>
+        </linearGradient>
+        <linearGradient id="capGrad" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stop-color="#253050"/>
+          <stop offset="100%" stop-color="#1a2040"/>
+        </linearGradient>
+        <!-- subtle bg grid -->
+        <pattern id="grid" width="24" height="24" patternUnits="userSpaceOnUse">
+          <path d="M24 0L0 0 0 24" fill="none" stroke="#1a1d28" stroke-width="0.5"/>
+        </pattern>
+      </defs>
+
+      <rect width="760" height="340" fill="url(#grid)"/>
+
+      <!-- ===== CASSETTE BODY (main tube) ===== -->
+      <!-- Cylinder body: x=160 to x=590, cy=170, rx=60 -->
+      <g id="cassette-body">
+        <!-- top edge -->
+        <line x1="200" y1="115" x2="590" y2="115" stroke="#2a2f45" stroke-width="1"/>
+        <!-- bottom edge -->
+        <line x1="200" y1="225" x2="590" y2="225" stroke="#2a2f45" stroke-width="1"/>
+        <!-- main fill -->
+        <rect x="200" y="115" width="390" height="110" fill="url(#bodyGrad)" stroke="#2c3050" stroke-width="1.5"/>
+        <!-- highlight stripe top -->
+        <rect x="200" y="115" width="390" height="8" fill="rgba(255,255,255,0.04)"/>
+        <!-- shadow stripe bottom -->
+        <rect x="200" y="217" width="390" height="8" fill="rgba(0,0,0,0.2)"/>
+      </g>
+
+      <!-- ===== LEFT CAP — Open Face (masuk udara) ===== -->
+      <g id="left-cap">
+        <!-- open rim ring -->
+        <ellipse cx="200" cy="170" rx="18" ry="55" fill="url(#capGrad)" stroke="#4FC3F7" stroke-width="2"/>
+        <!-- inner opening (hollow) -->
+        <ellipse cx="200" cy="170" rx="12" ry="44" fill="#0d1018" stroke="#3a4a60" stroke-width="1"/>
+        <!-- cap body -->
+        <rect x="162" y="118" width="38" height="104" fill="url(#capGrad)" stroke="#3a4a60" stroke-width="1"/>
+        <ellipse cx="162" cy="170" rx="16" ry="52" fill="url(#capGrad)" stroke="#4FC3F7" stroke-width="1.5"/>
+        <!-- open hole -->
+        <ellipse cx="162" cy="170" rx="10" ry="40" fill="#0a0c14" stroke="#2a3a50" stroke-width="1"/>
+      </g>
+
+      <!-- ===== FILTER ZONE (mid-right area) ===== -->
+      <!-- Ring separator where filter sits -->
+      <g id="filter-zone">
+        <!-- separator ring left -->
+        <rect x="548" y="112" width="14" height="116" fill="#1a1f35" stroke="#3a4060" stroke-width="1"/>
+        <!-- separator ring right -->
+        <rect x="578" y="118" width="12" height="104" fill="#1a1f35" stroke="#3a4060" stroke-width="1"/>
+        <!-- connector between rings -->
+        <rect x="562" y="115" width="16" height="110" fill="#161b30" stroke="#2c3050" stroke-width="1"/>
+
+        <!-- BACKING PAD — disc -->
+        <ellipse cx="555" cy="170" rx="11" ry="52" fill="#1d2d20" stroke="#69F0AE" stroke-width="1.5" stroke-dasharray="4,2"/>
+
+        <!-- FILTER MCE — disc, slightly left of backing pad -->
+        <ellipse cx="540" cy="170" rx="11" ry="52" fill="#1a1230" stroke="#B39DDB" stroke-width="2.5"/>
+        <!-- filter grid lines -->
+        <line x1="540" y1="120" x2="540" y2="220" stroke="#B39DDB" stroke-width="0.5" opacity="0.4"/>
+        <line x1="540" y1="130" x2="540" y2="210" stroke="#B39DDB" stroke-width="0.5" opacity="0.3"/>
+        <!-- filter label on disc -->
+        <text x="540" y="165" fill="#B39DDB" font-size="7" text-anchor="middle" font-family="Courier New" font-weight="bold">MCE</text>
+        <text x="540" y="175" fill="#B39DDB" font-size="6.5" text-anchor="middle" font-family="Courier New">0.45μm</text>
+      </g>
+
+      <!-- ===== RIGHT PORT — Outlet ke pompa ===== -->
+      <g id="right-port">
+        <!-- port nozzle -->
+        <rect x="590" y="155" width="52" height="30" rx="4" fill="#1a2040" stroke="#4FC3F7" stroke-width="1.5"/>
+        <!-- red knurled nut (seperti di foto) -->
+        <rect x="628" y="151" width="18" height="38" rx="3" fill="#8B1a1a" stroke="#FF5370" stroke-width="1.5"/>
+        <line x1="631" y1="155" x2="631" y2="185" stroke="#FF5370" stroke-width="0.8" opacity="0.5"/>
+        <line x1="636" y1="155" x2="636" y2="185" stroke="#FF5370" stroke-width="0.8" opacity="0.5"/>
+        <line x1="641" y1="155" x2="641" y2="185" stroke="#FF5370" stroke-width="0.8" opacity="0.5"/>
+        <!-- tubing out -->
+        <rect x="646" y="162" width="40" height="16" rx="3" fill="#162030" stroke="#FFD740" stroke-width="1.2"/>
+        <text x="666" y="173" fill="#FFD740" font-size="7.5" text-anchor="middle" font-family="Courier New">→ POMPA</text>
+      </g>
+
+      <!-- ===== AIRFLOW ARROWS ===== -->
+      <!-- masuk dari kiri -->
+      <line x1="60" y1="170" x2="148" y2="170" stroke="#FF5370" stroke-width="2" marker-end="url(#arr-r)"/>
+      <!-- dalam tabung -->
+      <line x1="215" y1="170" x2="525" y2="170" stroke="#4FC3F7" stroke-width="1.5" stroke-dasharray="6,4" marker-end="url(#arr)" opacity="0.5"/>
+      <!-- keluar ke pompa -->
+      <line x1="590" y1="170" x2="625" y2="170" stroke="#FFD740" stroke-width="1.5" marker-end="url(#arr-y)" opacity="0.7"/>
+
+      <!-- ===== ANNOTATION LABELS ===== -->
+      <!-- Masuk udara -->
+      <text x="90" y="145" fill="#FF5370" font-size="9.5" text-anchor="middle" font-family="Courier New" font-weight="bold">MASUK UDARA</text>
+      <text x="90" y="156" fill="#FF5370" font-size="8" text-anchor="middle" font-family="Courier New">(Open Face)</text>
+
+      <!-- Left cap label -->
+      <line x1="162" y1="225" x2="162" y2="265" stroke="#4FC3F7" stroke-width="0.8" stroke-dasharray="3,2"/>
+      <text x="162" y="276" fill="#4FC3F7" font-size="8" text-anchor="middle" font-family="Courier New">Open-Face Cap</text>
+      <text x="162" y="286" fill="#7B82A0" font-size="7.5" text-anchor="middle" font-family="Courier New">(udara masuk bebas)</text>
+
+      <!-- Filter label (top) -->
+      <line x1="540" y1="115" x2="540" y2="75" stroke="#B39DDB" stroke-width="0.8" stroke-dasharray="3,2"/>
+      <rect x="480" y="55" width="120" height="22" rx="3" fill="#1a1230" stroke="#B39DDB" stroke-width="1"/>
+      <text x="540" y="69" fill="#B39DDB" font-size="8.5" text-anchor="middle" font-family="Courier New" font-weight="bold">Filter MCE 0.45μm</text>
+      <text x="540" y="50" fill="#B39DDB" font-size="8" text-anchor="middle" font-family="Courier New">garis menghadap kiri (inlet)</text>
+
+      <!-- Backing pad label (top) -->
+      <line x1="555" y1="115" x2="575" y2="75" stroke="#69F0AE" stroke-width="0.8" stroke-dasharray="3,2"/>
+      <rect x="575" y="55" width="84" height="18" rx="3" fill="#1a2a1a" stroke="#69F0AE" stroke-width="1"/>
+      <text x="617" y="67" fill="#69F0AE" font-size="8" text-anchor="middle" font-family="Courier New">Backing Pad</text>
+
+      <!-- Right port label (bottom) -->
+      <line x1="638" y1="190" x2="638" y2="250" stroke="#FF5370" stroke-width="0.8" stroke-dasharray="3,2"/>
+      <text x="638" y="261" fill="#FF5370" font-size="8" text-anchor="middle" font-family="Courier New">Port Outlet</text>
+      <text x="638" y="272" fill="#7B82A0" font-size="7.5" text-anchor="middle" font-family="Courier New">(ke pompa via tubing)</text>
+
+      <!-- Body label -->
+      <text x="370" y="145" fill="#3a4060" font-size="9" text-anchor="middle" font-family="Courier New">CASSETTE BODY</text>
+
+      <!-- URUTAN legend box -->
+      <rect x="12" y="12" width="140" height="108" rx="6" fill="#191c24" stroke="#2c3050" stroke-width="1"/>
+      <text x="22" y="28" fill="#7B82A0" font-size="8" font-family="Courier New" letter-spacing="0.07em">URUTAN ASSEMBLY</text>
+      <line x1="22" y1="33" x2="144" y2="33" stroke="#2c3050" stroke-width="0.8"/>
+
+      <!-- legend items -->
+      <circle cx="30" cy="46" r="6" fill="#0d1018" stroke="#4FC3F7" stroke-width="1.2"/>
+      <text x="30" y="49" fill="#4FC3F7" font-size="7.5" text-anchor="middle" font-family="Courier New">1</text>
+      <text x="44" y="50" fill="#E0E6F0" font-size="8" font-family="Courier New">Open-Face Cap</text>
+
+      <circle cx="30" cy="63" r="6" fill="#1a1230" stroke="#B39DDB" stroke-width="1.2"/>
+      <text x="30" y="66" fill="#B39DDB" font-size="7.5" text-anchor="middle" font-family="Courier New">2</text>
+      <text x="44" y="67" fill="#E0E6F0" font-size="8" font-family="Courier New">Filter MCE</text>
+
+      <circle cx="30" cy="80" r="6" fill="#1d2d20" stroke="#69F0AE" stroke-width="1.2"/>
+      <text x="30" y="83" fill="#69F0AE" font-size="7.5" text-anchor="middle" font-family="Courier New">3</text>
+      <text x="44" y="84" fill="#E0E6F0" font-size="8" font-family="Courier New">Backing Pad</text>
+
+      <circle cx="30" cy="97" r="6" fill="#162030" stroke="#FFD740" stroke-width="1.2"/>
+      <text x="30" y="100" fill="#FFD740" font-size="7.5" text-anchor="middle" font-family="Courier New">4</text>
+      <text x="44" y="101" fill="#E0E6F0" font-size="8" font-family="Courier New">Tutup → Pompa</text>
+
+      <!-- HIGHLIGHT OVERLAY (JS) -->
+      <g id="hl-group" opacity="0" pointer-events="none">
+        <ellipse id="hl-el" cx="200" cy="170" rx="30" ry="60" fill="none" stroke="#FFD740" stroke-width="2.5" filter="url(#glow)" stroke-dasharray="6,3"/>
+      </g>
+    </svg>
+
+    <div class="step-nav">
+      <span id="stepLabel">Langkah 1 dari 5</span>
+      <div class="nav-btns">
+        <button class="nav-btn" id="btnPrev" onclick="navigate(-1)" disabled>◀ Prev</button>
+        <button class="nav-btn" id="btnNext" onclick="navigate(1)">Next ▶</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- STEP LIST -->
+  <div class="steps-card">
+    <div class="card-label"><span class="dot"></span> Langkah-Langkah Pemasangan</div>
+    <div id="stepList"></div>
+  </div>
+
+  <!-- NOTES -->
+  <div class="notes-card">
+    <div class="card-label"><span class="dot"></span> Catatan Teknis</div>
+    <div class="notes-body">
+      <div class="note-row"><span class="ni">🧤</span><span class="nt"><strong>Selalu pakai sarung tangan nitril</strong> saat pegang filter — minyak jari merusak membran dan mengkontaminasi sampel.</span></div>
+      <div class="note-row"><span class="ni">🔄</span><span class="nt"><strong>Filter MCE orientasi penting:</strong> sisi bergaris/grid menghadap ke kiri (arah masuk udara), bukan ke backing pad.</span></div>
+      <div class="note-row"><span class="ni">💧</span><span class="nt"><strong>Filter tidak boleh lembab</strong> sebelum sampling — pori tersumbat, flow rate tidak akurat.</span></div>
+      <div class="note-row"><span class="ni">🔩</span><span class="nt"><strong>Mur merah (knurled nut)</strong> di port outlet hanya perlu dikencangkan dengan jari — jangan pakai kunci, bisa merusak ulir.</span></div>
+      <div class="note-row"><span class="ni">⚡</span><span class="nt"><strong>Kalibrasi pompa</strong> sebelum & sesudah sampling dengan rotameter. Target flow rate: <strong>1–3 L/menit</strong>.</span></div>
+      <div class="note-row"><span class="ni">🏷️</span><span class="nt"><strong>Label cassette</strong> segera setelah assembly: ID sampel, lokasi, tanggal, jam mulai, nama sampler.</span></div>
+    </div>
+  </div>
+
+</div>
+
+<script>
+const steps = [
+  {
+    name: 'Buka Cassette — Lepas Port Outlet (kanan)',
+    detail: 'Sebelum memasukkan filter, buka cassette dari sisi kanan. Lepas mur merah (knurled nut) dengan memutar berlawanan arum jam. Keluarkan backing pad dan filter lama jika ada. Bersihkan bagian dalam cassette.',
+    hlCx: 635, hlCy: 170, hlRx: 32, hlRy: 30,
+  },
+  {
+    name: 'Masukkan Filter MCE ke dalam Cassette',
+    detail: 'Ambil filter MCE 0.45μm dengan pinset bersih. Masukkan dari sisi kanan (port outlet) dengan sisi bergaris/grid menghadap ke kiri (arah masuk udara). Filter harus rata dan tidak terlipat.',
+    hlCx: 540, hlCy: 170, hlRx: 22, hlRy: 58,
+  },
+  {
+    name: 'Masukkan Backing Pad di Belakang Filter',
+    detail: 'Masukkan backing pad tepat di belakang (kanan) filter. Pad ini berfungsi menyangga filter agar tidak getar atau melengkung akibat hisapan pompa. Pastikan rapat dengan filter.',
+    hlCx: 555, hlCy: 170, hlRx: 22, hlRy: 58,
+  },
+  {
+    name: 'Pasang Kembali Mur Merah — Kunci Port',
+    detail: 'Pasang kembali mur merah (knurled nut) ke port outlet. Putar searah jarum jam dengan jari sampai snug — tidak perlu terlalu kencang. Pastikan tidak ada celah bocor di sambungan.',
+    hlCx: 635, hlCy: 170, hlRx: 32, hlRy: 30,
+  },
+  {
+    name: 'Sambungkan Tubing dari Port ke Pompa',
+    detail: 'Hubungkan ujung tubing PVC/Tygon ke port outlet cassette (kanan), ujung satunya ke inlet pompa. Nyalakan pompa, cek flow rate dengan rotameter — sesuaikan hingga 1–3 L/menit. Cassette siap dipakai.',
+    hlCx: 665, hlCy: 170, hlRx: 48, hlRy: 22,
+  },
+];
+
+let current = 0;
+
+const listEl = document.getElementById('stepList');
+steps.forEach((s, i) => {
+  const el = document.createElement('div');
+  el.className = 'step-item' + (i === 0 ? ' active' : '');
+  el.innerHTML = `<div class="snum">${i+1}</div><div><div class="sname">${s.name}</div><div class="sdetail">${s.detail}</div></div>`;
+  el.addEventListener('click', () => goTo(i));
+  listEl.appendChild(el);
+});
+
+const hlEl = document.getElementById('hl-el');
+const hlGroup = document.getElementById('hl-group');
+
+function goTo(idx) {
+  current = idx;
+  document.querySelectorAll('.step-item').forEach((el, i) => {
+    el.classList.remove('active','done');
+    if (i < idx) el.classList.add('done');
+    else if (i === idx) el.classList.add('active');
+  });
+  const s = steps[idx];
+  hlEl.setAttribute('cx', s.hlCx);
+  hlEl.setAttribute('cy', s.hlCy);
+  hlEl.setAttribute('rx', s.hlRx);
+  hlEl.setAttribute('ry', s.hlRy);
+  hlGroup.setAttribute('opacity', '1');
+  document.getElementById('stepLabel').textContent = `Langkah ${idx+1} dari ${steps.length}`;
+  document.getElementById('btnPrev').disabled = idx === 0;
+  document.getElementById('btnNext').disabled = idx === steps.length - 1;
+  document.querySelectorAll('.step-item')[idx].scrollIntoView({behavior:'smooth', block:'nearest'});
+}
+
+function navigate(dir) {
+  const n = current + dir;
+  if (n >= 0 && n < steps.length) goTo(n);
+}
+
+goTo(0);
+</script>
+</body>
+</html>
